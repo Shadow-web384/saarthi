@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cargo Ship Loader</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh;display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(1200px 700px at 50% -10%, #ffffff 0%, #f7fafc 60%, #f1f5f8 100%);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#33475e;
+  }
+
+  /* ── loader root ─────────────────────────────────────────────── */
+  .fs-root{position:relative;width:min(940px,94vw)}
+  .fs-stage{
+    position:relative;z-index:1;line-height:0;border-radius:12px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(40,70,110,.14);
+    transition:opacity .7s ease .1s, transform .7s ease .1s;
+  }
+  svg#scene{width:100%;height:auto;display:block}
+
+  .fs-bar-row{
+    position:relative;z-index:1;display:flex;align-items:center;gap:18px;margin-top:16px;
+    transition:opacity .7s ease .1s, transform .7s ease .1s;
+  }
+  .fs-track{flex:1;height:8px;border-radius:99px;background:rgba(15,35,60,.07);overflow:hidden}
+  .fs-bar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#8fbce4,#4a89c8);transition:width .25s linear}
+  .fs-pct{
+    font-size:27px;font-weight:700;color:#2f7fd0;min-width:76px;text-align:right;
+    font-variant-numeric:tabular-nums;letter-spacing:.5px;
+  }
+
+  /* ── drifting fog (no background, only soft mist) ────────────── */
+  .fs-fog{
+    position:absolute;inset:-70px -110px -40px;z-index:6;pointer-events:none;
+    transition:transform 1s ease, opacity 1s ease;
+  }
+  .fs-fog i{
+    position:absolute;border-radius:50%;
+    background:radial-gradient(closest-side, rgba(210,225,238,.85), rgba(210,225,238,0));
+    filter:blur(16px);opacity:.8;
+    animation:drift 10s ease-in-out infinite alternate;
+  }
+  .fs-fog i:nth-child(1){width:46%;height:210px;left:-12%;top:4%;animation-duration:11s}
+  .fs-fog i:nth-child(2){width:40%;height:180px;right:-10%;top:24%;animation-duration:13s;animation-delay:-4s}
+  .fs-fog i:nth-child(3){width:34%;height:150px;left:6%;top:-15%;animation-duration:9s;animation-delay:-2s}
+  .fs-fog i:nth-child(4){width:30%;height:140px;right:8%;top:-13%;animation-duration:10s;animation-delay:-6s}
+  .fs-fog i:nth-child(5){width:42%;height:175px;left:-8%;bottom:-8%;animation-duration:12s;animation-delay:-3s}
+  .fs-fog i:nth-child(6){width:36%;height:150px;right:14%;bottom:-12%;animation-duration:9.5s;animation-delay:-5s}
+  @keyframes drift{
+    0%{transform:translate3d(-4%,0,0)}
+    100%{transform:translate3d(6%,-16px,0)}
+  }
+
+  /* ── enter / exit (fog lifts, loader vanishes) ───────────────── */
+  .fs-enter .fs-fog{opacity:0;transform:translateY(70px)}
+  .fs-enter .fs-stage{opacity:0;transform:translateY(16px) scale(.99)}
+  .fs-enter .fs-bar-row{opacity:0}
+  .fs-exit .fs-fog{transform:translateY(-160px);opacity:0}
+  .fs-exit .fs-stage{opacity:0;transform:translateY(12px) scale(.985)}
+  .fs-exit .fs-bar-row{opacity:0;transform:translateY(10px)}
+
+  .beacon{animation:blink 1.6s infinite}
+  @keyframes blink{0%,72%{opacity:.25}80%,100%{opacity:1}}
+</style>
+</head>
+<body>
+
+  <div id="loader" class="fs-root">
+    <div class="fs-stage">
+      <svg id="scene" viewBox="0 0 960 540" role="img" aria-label="Animated crane loading identical orange containers onto a cargo ship">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6fc3ea"/><stop offset=".7" stop-color="#b8e6f9"/><stop offset="1" stop-color="#e8f7fd"/>
+        </linearGradient>
+        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2e93c4"/><stop offset="1" stop-color="#0b5c88"/>
+        </linearGradient>
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#77879a"/><stop offset="1" stop-color="#4a5a6b"/>
+        </linearGradient>
+        <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#fff6cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/>
+        </radialGradient>
+        <!-- identical corrugation for every container -->
+        <pattern id="corr" width="6" height="26" patternUnits="userSpaceOnUse">
+          <rect x="1" y="0" width="1.6" height="26" fill="rgba(120,40,0,.25)"/>
+          <rect x="4" y="0" width="1.2" height="26" fill="rgba(255,255,255,.14)"/>
+        </pattern>
+        <clipPath id="hullClip">
+          <path d="M 10 352 L 458 352 Q 480 356 496 376 L 490 388 Q 488 402 470 404 L 26 404 Q 10 402 8 386 Z"/>
+        </clipPath>
+      </defs>
+
+      <!-- sky -->
+      <rect x="0" y="0" width="960" height="382" fill="url(#skyGrad)"/>
+      <circle cx="118" cy="92" r="62" fill="url(#sunGlow)"/>
+      <circle cx="118" cy="92" r="26" fill="#fff6d8"/>
+
+      <g id="cloudsG" fill="#ffffff" opacity=".92"></g>
+      <g id="birdsG" stroke="#3c607a" stroke-width="1.6" fill="none" stroke-linecap="round">
+        <path id="bird1" d="M0 0 Q4 -4 8 0 Q12 -4 16 0"/>
+        <path id="bird2" d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/>
+      </g>
+
+      <!-- sea base + reflection -->
+      <rect x="0" y="378" width="960" height="162" fill="url(#seaGrad)"/>
+      <path id="waveBack" fill="#4fb0d8" opacity=".75"/>
+      <ellipse cx="688" cy="418" rx="238" ry="14" fill="rgba(3,40,60,.30)"/>
+
+      <!-- ══════════ SHIP (bob + travel applied here) ══════════ -->
+      <g id="shipG">
+        <!-- hull -->
+        <path d="M 10 352 L 458 352 Q 480 356 496 376 L 490 388 Q 488 402 470 404 L 26 404 Q 10 402 8 386 Z"
+              fill="#2b3f55" stroke="#1b2a3a" stroke-width="1.5"/>
+        <g clip-path="url(#hullClip)">
+          <rect x="0" y="377" width="520" height="8" fill="#c0392b"/>
+          <rect x="0" y="390" width="520" height="20" fill="#16222f"/>
+        </g>
+        <rect x="10" y="350" width="448" height="3" fill="#dfe8ee"/>
+        <text x="290" y="372" font-size="10" letter-spacing="2" fill="rgba(255,255,255,.8)"
+              font-family="system-ui,sans-serif" font-weight="600">ARENA STAR</text>
+        <circle cx="468" cy="366" r="3" fill="#141f2b"/>
+
+        <!-- superstructure -->
+        <rect x="26" y="306" width="70" height="46" fill="#f4f7f9" stroke="#c6d2da"/>
+        <rect x="30" y="286" width="62" height="22" fill="#eef3f6" stroke="#c6d2da"/>
+        <rect x="22" y="286" width="78" height="7" fill="#dfe8ee" stroke="#c6d2da" stroke-width=".7"/>
+        <rect x="33" y="290" width="56" height="6" fill="#35586e"/>
+        <g fill="#7fb6d9">
+          <rect x="32" y="314" width="8" height="6"/><rect x="46" y="314" width="8" height="6"/>
+          <rect x="60" y="314" width="8" height="6"/><rect x="74" y="314" width="8" height="6"/>
+          <rect x="32" y="328" width="8" height="6"/><rect x="46" y="328" width="8" height="6"/>
+          <rect x="60" y="328" width="8" height="6"/><rect x="74" y="328" width="8" height="6"/>
+        </g>
+        <circle cx="88" cy="340" r="4.5" fill="#ff6b4a" stroke="#fff" stroke-width="1.4"/>
+        <!-- funnel -->
+        <rect x="38" y="262" width="22" height="26" rx="2" fill="#e8edf1" stroke="#b9c6cf"/>
+        <rect x="38" y="268" width="22" height="6" fill="#e14b4b"/>
+        <rect x="38" y="260" width="22" height="4" rx="1.5" fill="#33475e"/>
+        <!-- mast + radar -->
+        <line x1="80" y1="286" x2="80" y2="256" stroke="#33475e" stroke-width="2"/>
+        <g id="radarG"><line x1="72" y1="260" x2="88" y2="260" stroke="#33475e" stroke-width="2.4"/></g>
+        <circle cx="80" cy="256" r="2" fill="#ff5b5b"/>
+
+        <g id="smokeG"></g>
+        <g id="shipBoxesG"></g>
+        <ellipse id="bowFoam"  cx="494" cy="382" rx="15" ry="4" fill="#eaf7ff" opacity="0"/>
+        <ellipse id="sternFoam" cx="14" cy="382" rx="12" ry="3.5" fill="#eaf7ff" opacity="0"/>
+      </g>
+
+      <!-- waves in front of hull -->
+      <path id="waveFront" fill="#1a78a8" opacity=".92"/>
+
+      <!-- ══════════ QUAY ══════════ -->
+      <g id="quayG">
+        <rect x="-20" y="368" width="438" height="172" fill="url(#wallGrad)"/>
+        <rect x="-20" y="364" width="438" height="6" fill="#c3ccd4"/>
+        <rect x="-20" y="364" width="438" height="2" fill="#e2e9ef"/>
+        <g stroke="rgba(0,0,0,.16)" stroke-width="2">
+          <line x1="70" y1="372" x2="70" y2="412"/><line x1="190" y1="372" x2="190" y2="412"/>
+          <line x1="310" y1="372" x2="310" y2="412"/>
+        </g>
+        <!-- fenders -->
+        <rect x="402" y="372" width="8" height="30" rx="3" fill="#22303c"/>
+        <!-- bollards -->
+        <g fill="#2a323d">
+          <rect x="388" y="356" width="8" height="8" rx="1"/><ellipse cx="392" cy="356" rx="6" ry="2.6"/>
+          <rect x="406" y="356" width="8" height="8" rx="1"/><ellipse cx="410" cy="356" rx="6" ry="2.6"/>
+        </g>
+        <!-- yard markings -->
+        <rect x="34" y="370" width="150" height="2" fill="rgba(255,255,255,.4)"/>
+        <g stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-dasharray="5 6">
+          <line x1="34" y1="370" x2="34" y2="378"/><line x1="184" y1="370" x2="184" y2="378"/>
+        </g>
+        <!-- cones -->
+        <g>
+          <path d="M204 368 l5 -13 l5 13 z" fill="#ff6b4a"/><rect x="205.5" y="360" width="7" height="2.6" fill="#fff"/>
+          <path d="M292 368 l5 -13 l5 13 z" fill="#ff6b4a"/><rect x="293.5" y="360" width="7" height="2.6" fill="#fff"/>
+        </g>
+      </g>
+
+      <!-- mooring ropes (world layer, endpoints computed in JS) -->
+      <path id="moor1" fill="none" stroke="#4a3b28" stroke-width="2" opacity="0"/>
+      <path id="moor2" fill="none" stroke="#4a3b28" stroke-width="2" opacity="0"/>
+
+      <!-- ══════════ CRANE ══════════ -->
+      <g id="craneG">
+        <!-- rail -->
+        <rect x="150" y="366" width="262" height="3" fill="#55606c"/>
+        <!-- legs -->
+        <polygon points="180,152 200,152 194,362 174,362" fill="#f7b731" stroke="#b9821c" stroke-width="1.5"/>
+        <polygon points="336,152 356,152 364,362 344,362" fill="#f7b731" stroke="#b9821c" stroke-width="1.5"/>
+        <rect x="176" y="286" width="192" height="12" fill="#f7b731" stroke="#b9821c" stroke-width="1.5"/>
+        <line x1="196" y1="286" x2="338" y2="166" stroke="#b9821c" stroke-width="2" opacity=".7"/>
+        <line x1="340" y1="286" x2="198" y2="166" stroke="#b9821c" stroke-width="2" opacity=".7"/>
+        <!-- wheel bogies -->
+        <g fill="#22303c">
+          <rect x="160" y="354" width="48" height="8" rx="2"/><rect x="330" y="354" width="48" height="8" rx="2"/>
+        </g>
+        <g fill="#111820" stroke="#3a4652" stroke-width="1">
+          <circle cx="170" cy="363" r="4.5"/><circle cx="198" cy="363" r="4.5"/>
+          <circle cx="340" cy="363" r="4.5"/><circle cx="368" cy="363" r="4.5"/>
+        </g>
+        <!-- boom -->
+        <rect x="26" y="138" width="884" height="16" fill="#f7b731" stroke="#b9821c" stroke-width="1.5"/>
+        <path id="truss" fill="none" stroke="rgba(120,80,10,.5)" stroke-width="1.2"/>
+        <rect x="26" y="152" width="884" height="2.4" fill="#8a5f10"/>
+        <!-- apex + tie rods -->
+        <polygon points="334,138 362,138 352,62" fill="#f7b731" stroke="#b9821c" stroke-width="1.5"/>
+        <line x1="352" y1="66" x2="896" y2="140" stroke="#55606c" stroke-width="1.6"/>
+        <line x1="352" y1="66" x2="42"  y2="140" stroke="#55606c" stroke-width="1.6"/>
+        <circle class="beacon" cx="352" cy="58" r="3.2" fill="#ff5b5b"/>
+        <!-- machinery house -->
+        <rect x="58" y="112" width="60" height="26" rx="2" fill="#dfe6ec" stroke="#9fb0bd"/>
+        <rect x="58" y="110" width="60" height="5" rx="2" fill="#8fa1af"/>
+        <g stroke="#9fb0bd" stroke-width="1.6">
+          <line x1="66" y1="120" x2="66" y2="132"/><line x1="73" y1="120" x2="73" y2="132"/><line x1="80" y1="120" x2="80" y2="132"/>
+        </g>
+        <!-- container spreader guide flash on the boom (branding) -->
+        <rect x="560" y="141" width="44" height="10" rx="2" fill="#34495e"/>
+        <text x="582" y="149" font-size="7" fill="#f7b731" text-anchor="middle"
+              font-family="system-ui,sans-serif" font-weight="700">ARENA</text>
+
+        <!-- trolley + cab + cables + spreader + carried box (positioned by JS) -->
+        <line id="cableL" stroke="#3a3f45" stroke-width="1.6"/>
+        <line id="cableR" stroke="#3a3f45" stroke-width="1.6"/>
+        <g id="trolleyG">
+          <circle cx="-14" cy="153" r="3.6" fill="#1c242e"/>
+          <circle cx="14"  cy="153" r="3.6" fill="#1c242e"/>
+          <rect x="-22" y="154" width="44" height="16" rx="2" fill="#34495e" stroke="#22303c"/>
+          <rect x="-20" y="170" width="18" height="13" rx="2" fill="#f7b731" stroke="#b9821c"/>
+          <rect x="-17" y="172.5" width="9" height="7" rx="1" fill="#bfe9ff"/>
+        </g>
+        <g id="spreaderG">
+          <rect x="-31" y="0" width="62" height="9" rx="1.5" fill="#2c3e50" stroke="#1b2631"/>
+          <rect x="-31" y="0" width="7" height="9" fill="#f7b731"/>
+          <rect x="24"  y="0" width="7" height="9" fill="#f7b731"/>
+          <line x1="-31" y1="9" x2="-35" y2="16" stroke="#1b2631" stroke-width="2"/>
+          <line x1="31"  y1="9" x2="35"  y2="16" stroke="#1b2631" stroke-width="2"/>
+          <circle class="lock" cx="-22" cy="10.5" r="1.8" fill="#95a5a6"/>
+          <circle class="lock" cx="-12" cy="10.5" r="1.8" fill="#95a5a6"/>
+          <circle class="lock" cx="12"  cy="10.5" r="1.8" fill="#95a5a6"/>
+          <circle class="lock" cx="22"  cy="10.5" r="1.8" fill="#95a5a6"/>
+          <g id="carriedG" style="display:none" transform="translate(0 9)">
+            <rect x="-28" y="0" width="56" height="26" rx="1.5" fill="#ff8b3d" stroke="#c85f22"/>
+            <rect x="-26" y="2" width="52" height="22" fill="url(#corr)"/>
+            <rect x="-28" y="0" width="56" height="3" fill="rgba(255,255,255,.28)"/>
+            <rect x="-28" y="22" width="56" height="4" fill="rgba(0,0,0,.14)"/>
+            <rect x="10" y="6" width="13" height="4" rx="1" fill="rgba(255,255,255,.55)"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- yard boxes + fx -->
+      <g id="yardG"></g>
+      <g id="fxG"></g>
+    </svg>
+    </div>
+  </div>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════════════
+   CargoShipLoader — a fog-shrouded harbor scene that replaces a spinner.
+   mode:'load'   → crane stacks identical containers onto the ship
+   mode:'unload' → crane lifts them off the ship onto the quay
+   Progress counts 0→100% across the 10 containers. At 100% the fog
+   lifts, the loader fades away and onComplete fires — nothing remains.
+   ════════════════════════════════════════════════════════════════════ */
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp  = (a,b,t)=>a+(b-a)*t;
+const easeInOutCubic = t=> t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+const easeOutQuad    = t=> 1-(1-t)*(1-t);
+const easeOutCubic   = t=> 1-Math.pow(1-t,3);
+const easeInQuad     = t=> t*t;
+
+/* ── geometry constants ─────────────────────────────────────────────── */
+const BOX_W=56, BOX_H=26, SPREADER_H=9;
+const TRAVEL_Y=190;
+const SHIP_BASE_X=440;
+const YARD_GROUND=368;
+const YARD_COLS=[{left:44},{left:120}];
+const YARD_CX=YARD_COLS.map(c=>c.left+BOX_W/2);
+const SHIP_COL_LEFT=[120,182,244,306,368];
+const TIER_BOTTOM=[352,326];
+const FILL_ORDER  =[[0,0],[2,0],[4,0],[1,0],[3,0],[0,1],[2,1],[4,1],[1,1],[3,1]];
+const UNLOAD_ORDER=[[0,1],[2,1],[4,1],[1,1],[3,1],[0,0],[2,0],[4,0],[1,0],[3,0]];
+const CAPACITY=FILL_ORDER.length;
+
+/* progress weight of each phase inside one move (sums to 1) */
+const PHASE_W={toPick:.12,descendPick:.10,grip:.05,hoist:.12,travel:.26,lower:.18,place:.10,ascend:.07};
+const PHASE_CUM={};{let a=0;for(const k in PHASE_W){PHASE_CUM[k]=a;a+=PHASE_W[k];}}
+
+function makeEl(tag,attrs,parent){
+  const el=document.createElementNS(SVGNS,tag);
+  for(const k in attrs) el.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(el);
+  return el;
+}
+
+class CargoShipLoader{
+  constructor(mount,opts={}){
+    this.root = typeof mount==='string'?document.querySelector(mount):mount;
+    this.svg  = this.root.querySelector('#scene');
+    const q = sel=>this.svg.querySelector(sel);
+    this.el={
+      shipG:q('#shipG'), shipBoxesG:q('#shipBoxesG'), smokeG:q('#smokeG'),
+      yardG:q('#yardG'), fxG:q('#fxG'),
+      trolleyG:q('#trolleyG'), spreaderG:q('#spreaderG'), carriedG:q('#carriedG'),
+      cableL:q('#cableL'), cableR:q('#cableR'),
+      locks:[...q('#spreaderG').querySelectorAll('.lock')],
+      moor1:q('#moor1'), moor2:q('#moor2'),
+      waveBack:q('#waveBack'), waveFront:q('#waveFront'),
+      cloudsG:q('#cloudsG'), bird1:q('#bird1'), bird2:q('#bird2'),
+      radarG:q('#radarG'), bowFoam:q('#bowFoam'), sternFoam:q('#sternFoam'),
+    };
+    this._buildChrome();               // fog + bar + percent
+    this.loop=!!opts.loop;
+    this.onComplete=opts.onComplete||null;
+    this.speed=opts.speed||1.45;       // faster by default
+    this.paused=false; this.time=0; this.last=null; this.exiting=false;
+
+    this.trolleyX=120; this.spreaderY=TRAVEL_Y; this.locked=false; this.carried=false;
+    this.sway=0; this.swayV=0; this.pTX=120; this.pTV=0;
+    this.shipTravel=0; this.bobY=0; this.dockT=-1; this.lastShipTravel=0;
+    this.smokeTimer=0; this.anims=[]; this.puffs=[]; this.smoke=[];
+    this.mooringOpacity=0;
+
+    this._buildWaves(); this._buildClouds(); this._buildTruss();
+    this.start(opts.mode||'load');
+  }
+
+  /* ── fog / bar / percentage chrome ───────────────────────────── */
+  _buildChrome(){
+    if(this.root.querySelector('.fs-fog'))return;   // already built
+    const fog=document.createElement('div'); fog.className='fs-fog';
+    for(let i=0;i<6;i++)fog.appendChild(document.createElement('i'));
+    const row=document.createElement('div'); row.className='fs-bar-row';
+    const track=document.createElement('div'); track.className='fs-track';
+    this.barEl=document.createElement('div'); this.barEl.className='fs-bar';
+    track.appendChild(this.barEl);
+    this.pctEl=document.createElement('div'); this.pctEl.className='fs-pct'; this.pctEl.textContent='0%';
+    row.appendChild(track); row.appendChild(this.pctEl);
+    this.root.appendChild(fog); this.root.appendChild(row);
+  }
+
+  /* ── lifecycle ───────────────────────────────────────────────── */
+  start(mode){
+    this.mode = mode==='unload'?'unload':'load';
+    clearTimeout(this._exitTO);
+    this.exiting=false;
+    this.root.style.display='';
+    this.root.classList.remove('fs-exit');
+    this.root.classList.add('fs-enter');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>this.root.classList.remove('fs-enter')));
+    this._resetScene();
+  }
+
+  _buildWaves(){
+    const mk=(y,amp,wl)=>{
+      let d=`M ${-wl} ${y}`;
+      for(let x=-wl;x<960+wl*2;x+=wl){
+        d+=` q ${wl/4} ${-amp} ${wl/2} 0 q ${wl/4} ${amp} ${wl/2} 0`;
+      }
+      return d+` L ${960+wl*2} 545 L ${-wl} 545 Z`;
+    };
+    this.el.waveBack .setAttribute('d', mk(381,3,140)); this.wl1=140; this.wo1=0;
+    this.el.waveFront.setAttribute('d', mk(387,4,180)); this.wl2=180; this.wo2=0;
+  }
+  _buildClouds(){
+    const specs=[[300,78,1],[640,120,.75],[80,158,.6]];
+    this.clouds=specs.map(([x,y,s])=>{
+      const g=makeEl('g',{},this.el.cloudsG);
+      makeEl('ellipse',{cx:0,cy:0,rx:34*s,ry:13*s},g);
+      makeEl('ellipse',{cx:-24*s,cy:5*s,rx:20*s,ry:9*s},g);
+      makeEl('ellipse',{cx:26*s,cy:5*s,rx:22*s,ry:10*s},g);
+      return {g,x,y,v:6+8*s};
+    });
+    this.birdX=990;
+  }
+  _buildTruss(){
+    let d='';
+    for(let x=34;x<900;x+=24) d+=`M ${x} 141 L ${x+12} 151 L ${x+24} 141 `;
+    this.svg.querySelector('#truss').setAttribute('d',d);
+  }
+
+  /* ── identical container factory (bottom-centre origin) ───────── */
+  _makeBox(){
+    const g=makeEl('g',{});
+    makeEl('rect',{x:-28,y:-26,width:56,height:26,rx:1.5,fill:'#ff8b3d',stroke:'#c85f22','stroke-width':1},g);
+    makeEl('rect',{x:-26,y:-24,width:52,height:22,fill:'url(#corr)'},g);
+    makeEl('rect',{x:-28,y:-26,width:56,height:3,fill:'rgba(255,255,255,.28)'},g);
+    makeEl('rect',{x:-28,y:-4,width:56,height:4,fill:'rgba(0,0,0,.14)'},g);
+    makeEl('rect',{x:10,y:-20,width:13,height:4,rx:1,fill:'rgba(255,255,255,.55)'},g);
+    return g;
+  }
+  _setBox(g,cx,bottomY,sx=1,sy=1,opacity=1){
+    g.setAttribute('transform',`translate(${cx} ${bottomY}) scale(${sx} ${sy})`);
+    g.setAttribute('opacity',opacity);
+  }
+
+  /* ── scene setup per mode ─────────────────────────────────────── */
+  _resetScene(){
+    cancelAnimationFrame(this._raf);
+    this.el.shipBoxesG.innerHTML=''; this.el.yardG.innerHTML=''; this.el.fxG.innerHTML='';
+    this.anims=[]; this.puffs=[];
+    this.shipTravel=0; this.lastShipTravel=0; this.dockT=-1; this.carried=false; this.locked=false;
+    this.el.carriedG.style.display='none'; this._setLocks(false);
+    this.trolleyX=120; this.spreaderY=TRAVEL_Y; this.sway=0; this.swayV=0;
+    this.fillIndex=0; this.unloadIndex=0;
+    this.yardCounts=[0,0]; this.yardEls=[[],[]];
+    this.shipSlots={};
+    for(let c=0;c<5;c++)for(let t=0;t<2;t++)
+      this.shipSlots[c+','+t]={col:c,tier:t,filled:false,el:null};
+
+    if(this.mode==='load'){
+      this.yardCounts=[5,5];
+      for(let c=0;c<2;c++)for(let i=0;i<5;i++){
+        const b=this._makeBox(); this.el.yardG.appendChild(b);
+        this._setBox(b,YARD_CX[c],YARD_GROUND-i*BOX_H);
+        this.yardEls[c].push(b);
+      }
+    }else{
+      for(let c=0;c<5;c++)for(let t=0;t<2;t++){
+        const s=this.shipSlots[c+','+t];
+        s.el=this._makeBox(); this.el.shipBoxesG.appendChild(s.el); s.filled=true;
+        this._setBox(s.el,SHIP_COL_LEFT[c]+BOX_W/2,TIER_BOTTOM[t]);
+      }
+    }
+    this.progress=0; this._lastPct=-1; this._lastBW='';
+    this._enter('toPick');
+    this._updateUI();
+    this._raf=requestAnimationFrame(t=>this._tick(t));
+  }
+
+  setPaused(p){ this.paused=p; if(!p) this.last=null; }
+
+  /* ── target selection ─────────────────────────────────────────── */
+  _pickTargets(){
+    if(this.mode==='load'){
+      let c=0;
+      if(this.yardCounts[1]>this.yardCounts[0]) c=1;
+      if(this.yardCounts[c]===0) c=1-c;
+      this.curSrc={type:'yard',col:c,cx:YARD_CX[c],topY:YARD_GROUND-this.yardCounts[c]*BOX_H};
+      const [sc,st]=FILL_ORDER[this.fillIndex];
+      this.curDst={type:'ship',col:sc,tier:st,cx:SHIP_BASE_X+SHIP_COL_LEFT[sc]+BOX_W/2,
+                   bottomLocal:TIER_BOTTOM[st]};
+    }else{
+      const [sc,st]=UNLOAD_ORDER[this.unloadIndex];
+      const s=this.shipSlots[sc+','+st];
+      this.curSrc={type:'ship',col:sc,tier:st,slot:s,cx:SHIP_BASE_X+SHIP_COL_LEFT[sc]+BOX_W/2,
+                   topLocal:TIER_BOTTOM[st]-BOX_H};
+      let c=0;
+      if(this.yardCounts[1]<this.yardCounts[0]) c=1;
+      this.curDst={type:'yard',col:c,cx:YARD_CX[c],bottomY:YARD_GROUND-this.yardCounts[c]*BOX_H};
+    }
+  }
+
+  /* ── phase machine ────────────────────────────────────────────── */
+  _enter(phase){
+    this.phase=phase; this.phaseT=0;
+    const src=this.curSrc;
+    switch(phase){
+      case 'toPick':
+        this._pickTargets();
+        this.pFrom={x:this.trolleyX,y:this.spreaderY};
+        this.pTo  ={x:this.curSrc.cx,y:TRAVEL_Y};
+        this.phaseDur=Math.max(Math.abs(this.pTo.x-this.pFrom.x)/700,
+                               Math.abs(this.pTo.y-this.pFrom.y)/440,.32);
+        break;
+      case 'descendPick':{
+        this.pFromY=this.spreaderY;
+        const target=(src.type==='yard')
+          ? src.topY-SPREADER_H
+          : (src.topLocal+this.bobY-SPREADER_H);
+        this.phaseDur=Math.max(Math.abs(target-this.pFromY)/420,.26);
+        break;}
+      case 'grip':    this.phaseDur=.14; break;
+      case 'hoist':
+        this.pFromY=this.spreaderY;
+        this.phaseDur=Math.max((this.pFromY-TRAVEL_Y)/440,.3);
+        break;
+      case 'travel':
+        this.pFromX=this.trolleyX; this.pToX=this.curDst.cx;
+        this.phaseDur=Math.max(Math.abs(this.pToX-this.pFromX)/720,.45);
+        break;
+      case 'lower':
+        this.pFromY=this.spreaderY;
+        this.phaseDur=Math.max(Math.abs(this._lowerTarget()-this.pFromY)/400,.3);
+        break;
+      case 'place':   this.phaseDur=.16; break;
+      case 'ascend':
+        this.pFromY=this.spreaderY; this.phaseDur=.32; break;
+      case 'departPrep': this.phaseDur=.6; break;
+      case 'depart':     this.phaseDur=2.2; break;
+      case 'swapMid':{
+        this.phaseDur=.7;
+        this.progress=0;
+        if(this.mode==='load'){
+          this._clearShip();
+          this._popYard();
+        }else{
+          [...this.el.yardG.children].forEach((b,i)=>{
+            this.anims.push({t:-i*.04,dur:.3,fn:k=>{b.setAttribute('opacity',1-k);if(k>=1)b.remove();}});
+          });
+          this.yardEls=[[],[]];
+          this.yardCounts=[0,0];
+          this._buildFullShip();
+        }
+        break;}
+      case 'arrive':  this.phaseDur=2.6; break;
+      case 'moored':  this.phaseDur=.5; break;
+      case 'complete': this.phaseDur=1.0; break;
+    }
+    this._updateUI();
+  }
+
+  _lowerTarget(){
+    const d=this.curDst;
+    return (d.type==='ship')
+      ? d.bottomLocal+this.bobY-BOX_H-SPREADER_H
+      : d.bottomY-BOX_H-SPREADER_H;
+  }
+
+  _attach(){
+    const s=this.curSrc;
+    if(s.type==='yard'){
+      const el=this.yardEls[s.col].pop();
+      if(el) el.remove();
+      this.yardCounts[s.col]--;
+    }else{
+      s.slot.el.remove(); s.slot.el=null; s.slot.filled=false;
+    }
+    this.carried=true; this.el.carriedG.style.display='';
+    this._setLocks(true);
+  }
+
+  _commitPlace(){
+    const d=this.curDst;
+    this._setLocks(false); this.carried=false;
+    this.el.carriedG.style.display='none';
+    if(d.type==='ship'){
+      const slot=this.shipSlots[d.col+','+d.tier];
+      const el=this._makeBox(); this.el.shipBoxesG.appendChild(el);
+      this._setBox(el,SHIP_COL_LEFT[d.col]+BOX_W/2,d.bottomLocal);
+      slot.el=el; slot.filled=true; this.fillIndex++;
+      this._puff(SHIP_BASE_X+SHIP_COL_LEFT[d.col]+BOX_W/2,d.bottomLocal+this.bobY);
+      this._squash(el,SHIP_COL_LEFT[d.col]+BOX_W/2,d.bottomLocal);
+    }else{
+      const el=this._makeBox(); this.el.yardG.appendChild(el);
+      this._setBox(el,d.cx,d.bottomY);
+      this.yardEls[d.col].push(el);
+      this.yardCounts[d.col]++; this.unloadIndex++;
+      this._puff(d.cx,d.bottomY);
+      this._squash(el,d.cx,d.bottomY);
+    }
+  }
+
+  _squash(el,cx,bottomY){
+    this.anims.push({t:0,dur:.2,fn:k=>{
+      const sy=1-.09*Math.sin(Math.min(k,1)*Math.PI);
+      this._setBox(el,cx,bottomY,1,sy);
+    }});
+  }
+  _puff(x,y){
+    for(const s of [-1,1]){
+      const c=makeEl('circle',{cx:x,cy:y-2,r:2.5,fill:'rgba(235,240,245,.65)'},this.el.fxG);
+      this.puffs.push({el:c,x,y,t:0,dir:s});
+    }
+  }
+  _popYard(){
+    this.el.yardG.innerHTML='';
+    this.yardEls=[[],[]];
+    const order=[];
+    for(let i=0;i<5;i++)for(let c=0;c<2;c++)order.push([c,i]);
+    order.forEach(([c,i],n)=>{
+      const b=this._makeBox(); this.el.yardG.appendChild(b);
+      const cx=YARD_CX[c], by=YARD_GROUND-i*BOX_H;
+      this._setBox(b,cx,by,1,1,0);
+      this.yardEls[c][i]=b;
+      this.anims.push({t:-n*.05,dur:.28,fn:k=>{
+        this._setBox(b,cx,by,1,lerp(.6,1,k),k);
+      }});
+    });
+    this.yardCounts=[5,5];
+  }
+  _clearShip(){
+    this.el.shipBoxesG.innerHTML='';
+    for(let c=0;c<5;c++)for(let t=0;t<2;t++){
+      const s=this.shipSlots[c+','+t]; s.el=null; s.filled=false;
+    }
+    this.fillIndex=0; this.unloadIndex=0;
+  }
+  _buildFullShip(){
+    this.el.shipBoxesG.innerHTML='';
+    for(let c=0;c<5;c++)for(let t=0;t<2;t++){
+      const s=this.shipSlots[c+','+t];
+      s.el=this._makeBox(); this.el.shipBoxesG.appendChild(s.el); s.filled=true;
+      this._setBox(s.el,SHIP_COL_LEFT[c]+BOX_W/2,TIER_BOTTOM[t]);
+    }
+    this.fillIndex=0; this.unloadIndex=0;
+  }
+  _setLocks(on){
+    this.locked=on;
+    this.el.locks.forEach(l=>l.setAttribute('fill',on?'#2ecc71':'#95a5a6'));
+  }
+
+  /* ── completion: fog lifts, loader disappears ─────────────────── */
+  _exit(){
+    if(this.exiting)return;
+    this.exiting=true;
+    this.root.classList.add('fs-exit');
+    this._exitTO=setTimeout(()=>{
+      this.root.style.display='none';
+      cancelAnimationFrame(this._raf);
+      if(this.onComplete)this.onComplete();
+    },1150);
+  }
+
+  /* ── master update loop ───────────────────────────────────────── */
+  _tick(ts){
+    this._raf=requestAnimationFrame(t=>this._tick(t));
+    if(this.last==null){this.last=ts;return;}
+    let dt=Math.min((ts-this.last)/1000,.05); this.last=ts;
+    if(this.paused) return;
+    dt*=this.speed; this.time+=dt;
+
+    this._updateAmbience(dt);
+    this._updatePhysics(dt);
+    this._stepPhase(dt);
+    this._render();
+    this._updateAnims(dt);
+    this._updateUI();
+  }
+
+  _updateAmbience(dt){
+    this.wo1=(this.wo1+26*dt)%this.wl1;
+    this.wo2=(this.wo2+44*dt)%this.wl2;
+    this.el.waveBack .setAttribute('transform',`translate(${-this.wo1} 0)`);
+    this.el.waveFront.setAttribute('transform',`translate(${-this.wo2} 0)`);
+    for(const c of this.clouds){
+      c.x+=c.v*dt; if(c.x>1020)c.x=-80;
+      c.g.setAttribute('transform',`translate(${c.x} ${c.y})`);
+    }
+    this.birdX-=14*dt; if(this.birdX<-60)this.birdX=1000;
+    const flap=Math.sin(this.time*7)*1.4;
+    this.el.bird1.setAttribute('transform',`translate(${this.birdX} ${86+flap})`);
+    this.el.bird2.setAttribute('transform',`translate(${this.birdX+38} ${104-flap})`);
+    this.el.radarG.setAttribute('transform',`rotate(${(this.time*80)%360} 80 260)`);
+    let b=Math.sin(this.time*.9)*2.2;
+    if(this.dockT>=0){ this.dockT+=dt; b+=2.6*Math.exp(-1.7*this.dockT)*Math.sin(this.dockT*7); }
+    this.bobY=b;
+    this.smokeTimer-=dt;
+    const rate=(this.phase==='depart')?.14:(this.phase==='departPrep')?.2:(this.phase==='arrive')?.3:.55;
+    if(this.smokeTimer<=0){ this.smokeTimer=rate; this._spawnSmoke(); }
+    for(let i=this.smoke.length-1;i>=0;i--){
+      const p=this.smoke[i]; p.age+=dt;
+      if(p.age>p.life){p.el.remove();this.smoke.splice(i,1);continue;}
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=5*dt;
+      const k=p.age/p.life;
+      p.el.setAttribute('cx',p.x);p.el.setAttribute('cy',p.y);
+      p.el.setAttribute('r',p.r);p.el.setAttribute('opacity',.42*(1-k));
+    }
+  }
+  _spawnSmoke(){
+    const c=makeEl('circle',{cx:49,cy:258,r:3.2,fill:'#e9edf0',opacity:.42},this.el.smokeG);
+    this.smoke.push({el:c,x:49,y:258,r:3.2,age:0,life:2.6,vx:7+Math.random()*5,vy:-15-Math.random()*6});
+  }
+
+  _updatePhysics(dt){
+    const vx=(this.trolleyX-this.pTX)/Math.max(dt,1e-4);
+    const ax=(vx-this.pTV)/Math.max(dt,1e-4);
+    this.pTX=this.trolleyX; this.pTV=vx;
+    const damping=(this.phase==='lower'||this.phase==='place')?11:3.4;
+    const acc=-15*this.sway-damping*this.swayV-ax*.055;
+    this.swayV+=acc*dt; this.sway=clamp(this.sway+this.swayV*dt,-12,12);
+  }
+
+  _stepPhase(dt){
+    this.phaseT+=dt;
+    const p=clamp(this.phaseT/this.phaseDur,0,1);
+    switch(this.phase){
+      case 'toPick':{
+        const e=easeInOutCubic(p);
+        this.trolleyX=lerp(this.pFrom.x,this.pTo.x,e);
+        this.spreaderY=lerp(this.pFrom.y,this.pTo.y,e);
+        if(p>=1)this._enter('descendPick'); break;}
+      case 'descendPick':{
+        const s=this.curSrc;
+        const live=(s.type==='ship')?s.topLocal+this.bobY-SPREADER_H:s.topY-SPREADER_H;
+        this.spreaderY=lerp(this.pFromY,live,easeOutQuad(p));
+        if(p>=1)this._enter('grip'); break;}
+      case 'grip':
+        if(p>=1){this._attach();this._enter('hoist');} break;
+      case 'hoist':
+        this.spreaderY=lerp(this.pFromY,TRAVEL_Y,easeInOutCubic(p));
+        if(p>=1)this._enter('travel'); break;
+      case 'travel':
+        this.trolleyX=lerp(this.pFromX,this.pToX,easeInOutCubic(p));
+        if(p>=1)this._enter('lower'); break;
+      case 'lower':
+        this.spreaderY=lerp(this.pFromY,this._lowerTarget(),easeInOutCubic(p));
+        if(p>=1)this._enter('place'); break;
+      case 'place':
+        if(p>=1){this._commitPlace();this._enter('ascend');} break;
+      case 'ascend':
+        this.spreaderY=lerp(this.pFromY,TRAVEL_Y,easeOutCubic(p));
+        if(p>=1){
+          const done=(this.mode==='load'?this.fillIndex:this.unloadIndex)>=CAPACITY;
+          this._enter(done?(this.loop?'departPrep':'complete'):'toPick');
+        }
+        break;
+      case 'departPrep':
+        if(p>=1)this._enter('depart'); break;
+      case 'depart':
+        this.shipTravel=easeInQuad(p)*680;
+        if(p>=1)this._enter('swapMid'); break;
+      case 'swapMid':
+        if(p>=1)this._enter('arrive'); break;
+      case 'arrive':
+        this.shipTravel=680*(1-easeOutCubic(p));
+        if(p>=1){this.shipTravel=0;this.dockT=0;this._enter('moored');}
+        break;
+      case 'moored':
+        if(p>=1)this._enter('toPick'); break;
+      case 'complete':
+        this.shipTravel=easeInQuad(p)*170;   // the ship slips away as the fog lifts
+        if(p>=1)this._exit();
+        break;
+    }
+  }
+
+  _render(){
+    this.el.shipG.setAttribute('transform',
+      `translate(${SHIP_BASE_X+this.shipTravel} ${this.bobY.toFixed(2)})`);
+    const shipV=Math.abs(this.shipTravel-this.lastShipTravel);this.lastShipTravel=this.shipTravel;
+    const f=clamp(shipV*0.10,0,.85);
+    this.el.bowFoam.setAttribute('opacity',(this.phase==='arrive'?f:f*.7).toFixed(2));
+    this.el.sternFoam.setAttribute('opacity',(this.phase==='depart'?f:f*.5).toFixed(2));
+
+    const cableLen=this.spreaderY-170;
+    const swayApp=this.sway*clamp(cableLen/120,.25,1.35);
+    const sx=this.trolleyX+swayApp, sy=this.spreaderY;
+    this.el.trolleyG.setAttribute('transform',`translate(${this.trolleyX.toFixed(2)} 0)`);
+    this.el.spreaderG.setAttribute('transform',`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`);
+    this.el.cableL.setAttribute('x1',this.trolleyX-10);this.el.cableL.setAttribute('y1',170);
+    this.el.cableL.setAttribute('x2',sx-18);          this.el.cableL.setAttribute('y2',sy+1);
+    this.el.cableR.setAttribute('x1',this.trolleyX+10);this.el.cableR.setAttribute('y1',170);
+    this.el.cableR.setAttribute('x2',sx+18);          this.el.cableR.setAttribute('y2',sy+1);
+
+    const moored=Math.abs(this.shipTravel)<.5 &&
+      !['depart','departPrep','arrive','swapMid','complete'].includes(this.phase);
+    this.mooringOpacity+= ((moored?1:0)-this.mooringOpacity)*.12;
+    const op=this.mooringOpacity.toFixed(2);
+    const sxx=SHIP_BASE_X+this.shipTravel, syy=this.bobY;
+    const rope=(x1,y1,x2,y2,el)=>{
+      const mx=(x1+x2)/2, my=Math.max(y1,y2)+9;
+      el.setAttribute('d',`M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`);
+      el.setAttribute('opacity',op);
+    };
+    rope(sxx+30,362+syy,392,357,this.el.moor1);
+    rope(sxx+66,366+syy,410,357,this.el.moor2);
+  }
+
+  _updateAnims(dt){
+    for(let i=this.anims.length-1;i>=0;i--){
+      const a=this.anims[i]; a.t+=dt;
+      if(a.t<0)continue;
+      const k=clamp(a.t/a.dur,0,1);
+      a.fn(easeOutCubic(k));
+      if(k>=1)this.anims.splice(i,1);
+    }
+    for(let i=this.puffs.length-1;i>=0;i--){
+      const p=this.puffs[i]; p.t+=dt;
+      const k=p.t/.38;
+      if(k>=1){p.el.remove();this.puffs.splice(i,1);continue;}
+      p.el.setAttribute('cx',p.x+p.dir*10*k);
+      p.el.setAttribute('cy',p.y-6*k);
+      p.el.setAttribute('r',2.5+5*k);
+      p.el.setAttribute('opacity',.6*(1-k));
+    }
+  }
+
+  /* ── live percentage + bar ────────────────────────────────────── */
+  _updateUI(){
+    const done=this.mode==='load'?this.fillIndex:this.unloadIndex;
+    let prog;
+    if(this.phase==='complete'){ prog=1; }
+    else if(['departPrep','depart','swapMid','arrive','moored'].includes(this.phase)){ prog=done>=CAPACITY?1:done/CAPACITY; }
+    else{
+      const w=PHASE_W[this.phase]||0;
+      const frac=PHASE_CUM[this.phase]+w*clamp(this.phaseT/this.phaseDur,0,1);
+      prog=clamp((done+frac)/CAPACITY,0,1);
+    }
+    this.progress=prog;
+    const pct=Math.round(prog*100);
+    if(pct!==this._lastPct){ this._lastPct=pct; this.pctEl.textContent=pct+'%'; }
+    const bw=(prog*100).toFixed(1)+'%';
+    if(bw!==this._lastBW){ this._lastBW=bw; this.barEl.style.width=bw; }
+  }
+}
+
+/* ── demo wiring: run a process, let the fog lift, repeat with the other mode ── */
+let mode='load';
+const loader=new CargoShipLoader('#loader',{
+  mode, loop:false,
+  onComplete:()=>setTimeout(()=>{ mode=(mode==='load')?'unload':'load'; loader.start(mode); },2800),
+});
+</script>
+</body>
+</html>

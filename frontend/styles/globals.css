@@ -1,0 +1,99 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: #dbe9f3; color: #0f172a; margin: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-family: var(--font-inter), system-ui, -apple-system, sans-serif; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #0e7490; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #0891b2; }
+
+/* Default cursor - no custom cursor per user request */
+* { cursor: auto; }
+html, body { cursor: auto; }
+a, button { cursor: pointer; }
+
+/* Animations */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------------------------------------------------------------------------
+   UI primitive tokens + stylesheet (components/ui/*)
+   This project styles with plain CSS + CSS variables rather than Tailwind, so
+   the ui/ primitives ship their own classes; the tokens are the only source of
+   colour, exactly like the token contract they were ported from.
+--------------------------------------------------------------------------- */
+:root {
+  --field-border: rgba(100, 116, 139, 0.55);
+  --ui-primary: var(--primary, #0e7490);
+  --ui-primary-fg: var(--primary-foreground, #ffffff);
+  --ui-fg: var(--foreground, #0f172a);
+  --ui-muted: var(--muted-foreground, #64748b);
+  --ui-surface: var(--muted, rgba(148, 163, 184, 0.16));
+  --ui-tint: rgba(14, 116, 144, 0.1);
+  --ui-ring: rgba(14, 116, 144, 0.4);
+}
+.dark {
+  --field-border: rgba(255, 255, 255, 0.38);
+}
+
+/* ---- radio-group base ---- */
+.ui-rg { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ui-surface); }
+.ui-rg--col { display: flex; flex-direction: column; gap: 8px; padding: 0; background: transparent; }
+.ui-rg--wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0; background: transparent; }
+.ui-rg--stretch { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 0; background: transparent; }
+.ui-rg-item {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-weight: 600; color: var(--ui-muted); background: transparent; border: 0; border-radius: 9px;
+  cursor: pointer; transition: color .25s cubic-bezier(.22, 1, .36, 1), background-color .25s, border-color .25s, box-shadow .25s;
+}
+.ui-rg-item:hover { color: var(--ui-fg); }
+.ui-rg-item:focus-visible { outline: 3px solid var(--ui-ring); outline-offset: 2px; }
+.ui-rg-item[aria-checked="true"] { color: var(--ui-primary-fg); }
+.ui-rg-pill { position: absolute; z-index: 0; inset: 0; border-radius: 9px; background: var(--ui-primary); box-shadow: 0 6px 16px rgba(14, 116, 144, 0.3); }
+.ui-rg-label { position: relative; z-index: 1; }
+
+/* ---- track sizes ---- */
+.ui-rg--sm .ui-rg-item { padding: 4px 10px; font-size: 12px; }
+.ui-rg--md .ui-rg-item { padding: 6px 12px; font-size: 13px; }
+.ui-rg--lg .ui-rg-item { padding: 8px 16px; font-size: 14px; }
+.ui-rg--xl .ui-rg-item { padding: 10px 20px; font-size: 16px; }
+
+/* ---- card variant ---- */
+.ui-rg-item--card { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; text-align: left; border: 1px solid var(--field-border); border-radius: 10px; color: var(--ui-muted); }
+.ui-rg-item--card:hover { border-color: var(--ui-ring); color: var(--ui-fg); }
+.ui-rg-item--card[aria-checked="true"] { border-color: var(--ui-primary); background: var(--ui-tint); color: var(--ui-fg); }
+.ui-rg-marker { display: flex; width: 16px; height: 16px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--field-border); color: transparent; transition: background-color .25s, border-color .25s, color .25s; }
+.ui-rg-item--card[aria-checked="true"] .ui-rg-marker { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-fg); }
+.ui-rg-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+
+/* ---- pill variant ---- */
+.ui-rg-item--pill { border: 1px solid var(--field-border); border-radius: 999px; }
+.ui-rg-item--pill:hover { border-color: var(--ui-ring); }
+.ui-rg-item--pill[aria-checked="true"] { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-fg); }
+
+/* ---- dot variant ---- */
+.ui-rg-item--dot { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0; text-align: left; border-radius: 6px; }
+.ui-rg-item--dot[aria-checked="true"] { color: var(--ui-fg); }
+.ui-rg-ring { position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--field-border); transition: border-color .25s; }
+.ui-rg-item--dot:hover .ui-rg-ring { border-color: var(--ui-ring); }
+.ui-rg-item--dot[aria-checked="true"] .ui-rg-ring { border-color: var(--ui-primary); }
+.ui-rg-ring-dot { border-radius: 999px; background: var(--ui-primary); }
+.ui-rg--sm .ui-rg-ring { width: 16px; height: 16px; } .ui-rg--sm .ui-rg-ring-dot { width: 6px; height: 6px; }
+.ui-rg--md .ui-rg-ring { width: 20px; height: 20px; } .ui-rg--md .ui-rg-ring-dot { width: 8px; height: 8px; }
+.ui-rg--lg .ui-rg-ring { width: 24px; height: 24px; } .ui-rg--lg .ui-rg-ring-dot { width: 10px; height: 10px; }
+.ui-rg--xl .ui-rg-ring { width: 28px; height: 28px; } .ui-rg--xl .ui-rg-ring-dot { width: 12px; height: 12px; }
+
+/* ---- icon variant ---- */
+.ui-rg-item--icon { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 1px solid var(--field-border); border-radius: 10px; }
+.ui-rg-item--icon:hover { border-color: var(--ui-ring); }
+.ui-rg-item--icon[aria-checked="true"] { border-color: var(--ui-primary); background: var(--ui-tint); color: var(--ui-primary); box-shadow: 0 0 0 1px var(--ui-primary); }
+.ui-rg-icon { width: 20px; height: 20px; color: var(--ui-muted); }
+.ui-rg-item--icon[aria-checked="true"] .ui-rg-icon { color: var(--ui-primary); }

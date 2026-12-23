@@ -1,0 +1,53 @@
+/* ── Cargo ship loader — center-screen overlay ─────────────────────────
+   The scene itself lives in public/cargo-loader/index.html (the standalone
+   file, byte-identical) and is hosted in an iframe; this file only styles
+   the overlay chrome around it. */
+
+.csl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248, 250, 252, 0.78);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  padding: 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.csl-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 14px;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+.csl-label-pct {
+  color: #2f7fd0;
+  font-variant-numeric: tabular-nums;
+  margin-left: 8px;
+}
+
+.csl-iframe {
+  border: 0;
+  display: block;
+  width: min(940px, 94vw);
+  aspect-ratio: 960 / 640;
+  background: transparent;
+}
+
+/* ── fallback (iframe failed to come up — never show a dead scene) ───── */
+.csl-fallback {
+  display: flex; align-items: center; gap: 14px;
+  background: white; border: 1px solid #e2e8f0;
+  border-radius: 14px; padding: 14px 18px; box-shadow: 0 10px 30px rgba(40, 70, 110, 0.12);
+}
+.csl-fallback-emoji { font-size: 30px; animation: cslBob 1.6s ease-in-out infinite; }
+@keyframes cslBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.csl-fallback-track { flex: 1; width: 220px; height: 8px; background: rgba(15, 35, 60, 0.07); border-radius: 99px; overflow: hidden; }
+.csl-fallback-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #8fbce4, #4a89c8); border-radius: 99px; transition: width 0.25s linear; }
+.csl-fallback-pct { font-size: 18px; font-weight: 700; color: #2f7fd0; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1120" viewBox="0 0 1960 1120" font-family="'Segoe UI', Inter, Arial, sans-serif">
+
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrow-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+  <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/></marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/></marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706"/></marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d"/></marker>
+</defs>
+<rect x="0" y="0" width="1960" height="1120" fill="#f8fafc"/>
+
+  <text x="40" y="42" font-size="27" font-weight="900" fill="#0f172a">Saarthi — Current User Flow Map (Login &amp; Dashboard Entry)</text>
+  <text x="40" y="68" font-size="13" fill="#475569">Read from the current code (23 Dec 2026): frontend/modules/auth/AuthPage.tsx · middleware.ts · frontend/modules/dashboard/DashboardLayout.tsx · frontend/modules/home/*. Read-only diagram; no app code changed.</text>
+
+
+  <rect x="30" y="96" width="338" height="800" rx="18" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="48" y="122" font-size="14" font-weight="800" fill="#1d4ed8">1 · Public pages</text>
+
+  <rect x="378" y="96" width="338" height="800" rx="18" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
+  <text x="396" y="122" font-size="14" font-weight="800" fill="#0e7490">2 · Login page  /login  (AuthPage)</text>
+
+  <rect x="736" y="96" width="406" height="800" rx="18" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <text x="754" y="122" font-size="14" font-weight="800" fill="#6d28d9">3 · Sign-in paths &amp; session gate</text>
+
+  <rect x="1168" y="96" width="360" height="800" rx="18" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="1186" y="122" font-size="14" font-weight="800" fill="#c2410c">4 · After sign-in  (same tab, URL stays /login until last step)</text>
+
+  <rect x="1600" y="96" width="334" height="800" rx="18" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="1618" y="122" font-size="14" font-weight="800" fill="#15803d">5 · Dashboard</text>
+
+<rect x="54" y="150" width="290" height="127" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="68" y="175" font-size="13" font-weight="800" fill="#0f172a">Home  /</text>
+<text x="68" y="198" font-size="11.5" fill="#334155">Header: Sign In → /login</text>
+<text x="68" y="214" font-size="11.5" fill="#334155">Get Started → gated entry to /dashboard</text>
+<text x="68" y="230" font-size="11.5" fill="#334155">Footer links: Port Intelligence, Route</text>
+<text x="68" y="246" font-size="11.5" fill="#334155">Optimization, Market Forecast, Operations</text>
+<text x="68" y="262" font-size="11.5" fill="#334155">Hub (gated)</text>
+<rect x="54" y="291" width="290" height="95" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="68" y="316" font-size="13" font-weight="800" fill="#0f172a">Pricing  /pricing</text>
+<text x="68" y="339" font-size="11.5" fill="#334155">Continue with plan → stores</text>
+<text x="68" y="355" font-size="11.5" fill="#334155">freightiq_pending_plan, then /login</text>
+<text x="68" y="371" font-size="11.5" fill="#334155">Sign In → /login</text>
+<rect x="54" y="400" width="290" height="63" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="68" y="425" font-size="13" font-weight="800" fill="#0f172a">Live Market  /market</text>
+<text x="68" y="448" font-size="11.5" fill="#334155">Top nav → /login (Sign In)</text>
+<rect x="54" y="477" width="290" height="63" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="68" y="502" font-size="13" font-weight="800" fill="#0f172a">About  /about</text>
+<text x="68" y="525" font-size="11.5" fill="#334155">Get Started → /login</text>
+<rect x="54" y="554" width="290" height="95" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="68" y="579" font-size="13" font-weight="800" fill="#0f172a">Auth (isolated)  /auth-isolated</text>
+<text x="68" y="602" font-size="11.5" fill="#334155">Same AuthPage, direct URL only</text>
+<text x="68" y="618" font-size="11.5" fill="#334155">Not in middleware matcher (/login,</text>
+<text x="68" y="634" font-size="11.5" fill="#334155">/dashboard*)</text>
+<rect x="54" y="663" width="290" height="127" rx="12" fill="#fffdf5" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" filter="url(#shadow)"/>
+<text x="68" y="688" font-size="13" font-weight="800" fill="#92400e">Home "Get Started →" gate</text>
+<text x="68" y="711" font-size="11.5" fill="#334155">Goes to /dashboard only when freightiq_user</text>
+<text x="68" y="727" font-size="11.5" fill="#334155">exists AND freightiq_remember === 'true'</text>
+<text x="68" y="743" font-size="11.5" fill="#334155">Otherwise → /login</text>
+<text x="68" y="759" font-size="11.5" fill="#334155">Footer goGated(path): signed-in check uses</text>
+<text x="68" y="775" font-size="11.5" fill="#334155">the same rule</text>
+<rect x="402" y="150" width="290" height="191" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="416" y="175" font-size="13" font-weight="800" fill="#0f172a">Login form — stage "form"</text>
+<text x="416" y="198" font-size="11.5" fill="#334155">Role select: 10 roles (default Bulk Cargo</text>
+<text x="416" y="214" font-size="11.5" fill="#334155">Buyer)</text>
+<text x="416" y="230" font-size="11.5" fill="#334155">Email + password · Remember me on this</text>
+<text x="416" y="246" font-size="11.5" fill="#334155">browser</text>
+<text x="416" y="262" font-size="11.5" fill="#334155">Forgot? → notice text only, no email sent</text>
+<text x="416" y="278" font-size="11.5" fill="#334155">Sign In →  (email login, calls API)</text>
+<text x="416" y="294" font-size="11.5" fill="#334155">Sign up toggle: full name + email + password</text>
+<text x="416" y="310" font-size="11.5" fill="#334155">Continue with Google / LinkedIn / Phone</text>
+<text x="416" y="326" font-size="11.5" fill="#334155">Inline error / notice box</text>
+<rect x="402" y="355" width="290" height="63" rx="12" fill="#fff5f5" stroke="#f87171" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="416" y="380" font-size="13" font-weight="800" fill="#0f172a">Inline error / notice</text>
+<text x="416" y="403" font-size="11.5" fill="#334155">Stays on the /login form; no navigation</text>
+<rect x="402" y="432" width="290" height="159" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" filter="url(#shadow)"/>
+<text x="416" y="457" font-size="13" font-weight="800" fill="#334155">Validation &amp; prefill</text>
+<text x="416" y="480" font-size="11.5" fill="#334155">• Empty email or password → inline error, no</text>
+<text x="416" y="496" font-size="11.5" fill="#334155">API call</text>
+<text x="416" y="512" font-size="11.5" fill="#334155">• Sign up with empty name → inline error</text>
+<text x="416" y="528" font-size="11.5" fill="#334155">• Remember me: if freightiq_remember ===</text>
+<text x="416" y="544" font-size="11.5" fill="#334155">'true', /login prefills email, name, role</text>
+<text x="416" y="560" font-size="11.5" fill="#334155">• Pending plan from /pricing picks the plan</text>
+<text x="416" y="576" font-size="11.5" fill="#334155">on the pricing step</text>
+<rect x="760" y="150" width="358" height="95" rx="12" fill="#faf5ff" stroke="#a78bfa" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="774" y="175" font-size="13" font-weight="800" fill="#0f172a">Email sign-in — POST /api/auth/login</text>
+<text x="774" y="198" font-size="11.5" fill="#334155">Body: { email, password, role, remember }</text>
+<text x="774" y="214" font-size="11.5" fill="#334155">Server checks the account and sets the session cookie</text>
+<text x="774" y="230" font-size="11.5" fill="#334155">saarthi_session</text>
+<rect x="760" y="259" width="358" height="63" rx="12" fill="#f0fdf4" stroke="#34d399" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="774" y="284" font-size="13" font-weight="800" fill="#0f172a">200 OK</text>
+<text x="774" y="307" font-size="11.5" fill="#334155">startSession('email') → Lane 4</text>
+<rect x="760" y="336" width="358" height="63" rx="12" fill="#fff5f5" stroke="#f87171" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="774" y="361" font-size="13" font-weight="800" fill="#0f172a">4xx / 503 error</text>
+<text x="774" y="384" font-size="11.5" fill="#334155">data.error.message shown inline on /login (Lane 2)</text>
+<rect x="760" y="411" width="358" height="111" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" filter="url(#shadow)"/>
+<text x="774" y="436" font-size="13" font-weight="800" fill="#92400e">Current workspace state (no .env.local)</text>
+<text x="774" y="459" font-size="11.5" fill="#334155">AUTH_SECRET is unset → email login returns 503:</text>
+<text x="774" y="475" font-size="11.5" fill="#334155">"Server session secret is not configured in</text>
+<text x="774" y="491" font-size="11.5" fill="#334155">.env.local."</text>
+<text x="774" y="507" font-size="11.5" fill="#334155">Only the mock social buttons can sign in right now</text>
+<rect x="760" y="536" width="358" height="63" rx="12" fill="#faf5ff" stroke="#a78bfa" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="774" y="561" font-size="13" font-weight="800" fill="#0f172a">Sign up (email)</text>
+<text x="774" y="584" font-size="11.5" fill="#334155">Local user only → NO call to /api/auth/register</text>
+<rect x="760" y="613" width="358" height="79" rx="12" fill="#faf5ff" stroke="#a78bfa" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="774" y="638" font-size="13" font-weight="800" fill="#0f172a">Google / LinkedIn / Phone</text>
+<text x="774" y="661" font-size="11.5" fill="#334155">Mock local user, remember=true → no server cookie or</text>
+<text x="774" y="677" font-size="11.5" fill="#334155">session</text>
+<rect x="760" y="706" width="358" height="191" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" filter="url(#shadow)"/>
+<text x="774" y="731" font-size="13" font-weight="800" fill="#334155">Session storage &amp; middleware gate</text>
+<text x="774" y="754" font-size="11.5" fill="#334155">saveUser writes localStorage: freightiq_user,</text>
+<text x="774" y="770" font-size="11.5" fill="#334155">freightiq_token, freightiq_remember</text>
+<text x="774" y="786" font-size="11.5" fill="#334155">Middleware runs only when AUTH_SECRET is set (16+</text>
+<text x="774" y="802" font-size="11.5" fill="#334155">characters):</text>
+<text x="774" y="818" font-size="11.5" fill="#334155">• valid saarthi_session cookie → /login redirects to</text>
+<text x="774" y="834" font-size="11.5" fill="#334155">/dashboard</text>
+<text x="774" y="850" font-size="11.5" fill="#334155">• no valid cookie on /dashboard* → redirect to /login</text>
+<text x="774" y="866" font-size="11.5" fill="#334155">Without AUTH_SECRET: no route gate, /dashboard opens by</text>
+<text x="774" y="882" font-size="11.5" fill="#334155">URL</text>
+<rect x="1192" y="150" width="312" height="79" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1206" y="175" font-size="13" font-weight="800" fill="#0f172a">Stage: loading</text>
+<text x="1206" y="198" font-size="11.5" fill="#334155">LoadingHazy · 2.6 s progress screen ("Signing</text>
+<text x="1206" y="214" font-size="11.5" fill="#334155">you in…")</text>
+<rect x="1192" y="243" width="312" height="63" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1206" y="268" font-size="13" font-weight="800" fill="#0f172a">Stage: verify</text>
+<text x="1206" y="291" font-size="11.5" fill="#334155">AdminVerification · 5 steps × 620 ms + 700 ms</text>
+<rect x="1192" y="320" width="312" height="95" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1206" y="345" font-size="13" font-weight="800" fill="#0f172a">Stage: pricing</text>
+<text x="1206" y="368" font-size="11.5" fill="#334155">PricingAfterLogin: same 4 plans as /pricing</text>
+<text x="1206" y="384" font-size="11.5" fill="#334155">Continue with plan → stores freightiq_plan,</text>
+<text x="1206" y="400" font-size="11.5" fill="#334155">sets freightiq_user.plan, removes pending plan</text>
+<rect x="1192" y="429" width="312" height="95" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1206" y="454" font-size="13" font-weight="800" fill="#0f172a">Stage: workspace</text>
+<text x="1206" y="477" font-size="11.5" fill="#334155">WorkspaceHome · "Welcome back, {name}"</text>
+<text x="1206" y="493" font-size="11.5" fill="#334155">Open dashboard → router.push('/dashboard')</text>
+<text x="1206" y="509" font-size="11.5" fill="#334155">Sign out → clears localStorage → back to form</text>
+<rect x="1192" y="538" width="312" height="127" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" filter="url(#shadow)"/>
+<text x="1206" y="563" font-size="13" font-weight="800" fill="#334155">Sign-out scope</text>
+<text x="1206" y="586" font-size="11.5" fill="#334155">Removes freightiq_user, freightiq_token,</text>
+<text x="1206" y="602" font-size="11.5" fill="#334155">freightiq_remember, freightiq_plan</text>
+<text x="1206" y="618" font-size="11.5" fill="#334155">Does NOT call POST /api/auth/logout → server</text>
+<text x="1206" y="634" font-size="11.5" fill="#334155">cookie is not cleared</text>
+<text x="1206" y="650" font-size="11.5" fill="#334155">Dashboard shell has no sign-out button</text>
+<rect x="1624" y="150" width="286" height="111" rx="12" fill="#f0fdf4" stroke="#34d399" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1638" y="175" font-size="13" font-weight="800" fill="#0f172a">/dashboard  (DashboardLayout)</text>
+<text x="1638" y="198" font-size="11.5" fill="#334155">Sidebar (collapsed by default) + topbar $/₹</text>
+<text x="1638" y="214" font-size="11.5" fill="#334155">switch</text>
+<text x="1638" y="230" font-size="11.5" fill="#334155">Sidebar groups: Planning · Decision ·</text>
+<text x="1638" y="246" font-size="11.5" fill="#334155">Operations</text>
+<rect x="1624" y="275" width="286" height="95" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1638" y="300" font-size="13" font-weight="800" fill="#0f172a">Planning</text>
+<text x="1638" y="323" font-size="11.5" fill="#334155">• Voyage Planner — /dashboard</text>
+<text x="1638" y="339" font-size="11.5" fill="#334155">• Market &amp; Forecast — /dashboard/market</text>
+<text x="1638" y="355" font-size="11.5" fill="#334155">• Cost &amp; What-If — /dashboard/what-if</text>
+<rect x="1624" y="384" width="286" height="63" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1638" y="409" font-size="13" font-weight="800" fill="#0f172a">Decision</text>
+<text x="1638" y="432" font-size="11.5" fill="#334155">• AI Decision — /dashboard/ai-decision</text>
+<rect x="1624" y="461" width="286" height="95" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1638" y="486" font-size="13" font-weight="800" fill="#0f172a">Operations</text>
+<text x="1638" y="509" font-size="11.5" fill="#334155">• Operations Hub — /dashboard/operations</text>
+<text x="1638" y="525" font-size="11.5" fill="#334155">tabs: Routes · Ports · Risk · Contracts ·</text>
+<text x="1638" y="541" font-size="11.5" fill="#334155">Alerts</text>
+<rect x="1624" y="570" width="286" height="79" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1638" y="595" font-size="13" font-weight="800" fill="#0f172a">Direct URLs (not in sidebar)</text>
+<text x="1638" y="618" font-size="11.5" fill="#334155">/dashboard/ports · /routes · /risk-center</text>
+<text x="1638" y="634" font-size="11.5" fill="#334155">/contracts · /alerts</text>
+<rect x="1624" y="663" width="286" height="159" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" filter="url(#shadow)"/>
+<text x="1638" y="688" font-size="13" font-weight="800" fill="#334155">Hand-offs &amp; session</text>
+<text x="1638" y="711" font-size="11.5" fill="#334155">Pages share data through localStorage:</text>
+<text x="1638" y="727" font-size="11.5" fill="#334155">freightiq_voyage, freightiq_optimize,</text>
+<text x="1638" y="743" font-size="11.5" fill="#334155">freightiq_forecast, freightiq_risk,</text>
+<text x="1638" y="759" font-size="11.5" fill="#334155">freightiq_ai_result, freightiq_alert_*,</text>
+<text x="1638" y="775" font-size="11.5" fill="#334155">freightiq_selected_port</text>
+<text x="1638" y="791" font-size="11.5" fill="#334155">Dashboard URLs are not gated unless</text>
+<text x="1638" y="807" font-size="11.5" fill="#334155">AUTH_SECRET is set</text>
+<path d="M 344 186 L 402 186" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-grey)"/>
+<text x="372" y="180" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">Sign In</text>
+<path d="M 344 321 L 360 321 L 360 305 L 402 305" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-grey)"/>
+<text x="373" y="287" font-size="9" font-weight="700" fill="#334155" text-anchor="middle">plan</text>
+<path d="M 692 196 L 760 196" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-purple)"/>
+<text x="725" y="188" font-size="9.5" font-weight="700" fill="#5b21b6" text-anchor="middle">Email login</text>
+<path d="M 692 258 L 704 258 L 704 564 L 760 564" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-purple)"/>
+<text x="750" y="558" font-size="9.5" font-weight="700" fill="#5b21b6" text-anchor="end">Sign up</text>
+<path d="M 692 288 L 719 288 L 719 641 L 760 641" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-purple)"/>
+<text x="750" y="635" font-size="9.5" font-weight="700" fill="#5b21b6" text-anchor="end">Social</text>
+<path d="M 197.5 245 L 197.5 259" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-grey)"/>
+<path d="M 219.5 245 L 219.5 250 L 870 250 L 870 336" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<path d="M 760 367.5 L 745 367.5 L 745 383 L 692 383" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<text x="741" y="376" font-size="9.5" font-weight="700" fill="#b91c1c" text-anchor="end">error message</text>
+<path d="M 910 399 L 910 411" fill="none" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#arrow-amber)"/>
+<path d="M 1118 644 L 1150 644 L 1150 178 L 1192 178" fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<path d="M 1118 289 L 1150 289" fill="none" stroke="#0f766e" stroke-width="2"/>
+<path d="M 1118 566 L 1150 566" fill="none" stroke="#0f766e" stroke-width="2"/>
+<circle cx="1150" cy="289" r="3" fill="#0f766e"/>
+<circle cx="1150" cy="566" r="3" fill="#0f766e"/>
+<text x="1186" y="143" font-size="9.5" font-weight="700" fill="#0f766e" text-anchor="end">startSession</text>
+<path d="M 189.5 229 L 189.5 243" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+<path d="M 274.5 306 L 274.5 320" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+<path d="M 367.5 415 L 367.5 429" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+<path d="M 1504 463 L 1570 463 L 1570 180 L 1624 180" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<text x="1578" y="453" font-size="10.5" font-weight="700" fill="#166534" text-anchor="start">Open dashboard</text>
+<path d="M 205.5 261 L 205.5 275" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<path d="M 1654 370 L 1654 384" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<path d="M 415.5 447 L 415.5 461" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<path d="M 1504 511 L 1522 511 L 1522 920 L 18 920 L 18 138 L 552 138 L 552 150" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#arrow-orange)"/>
+<text x="760" y="912" font-size="10.5" font-weight="700" fill="#9a3412" text-anchor="middle">Sign out → back to login form  (clears browser localStorage only; does not call /api/auth/logout)</text>
+
+  <g transform="translate(40, 1010)">
+    <rect x="0" y="-20" width="1880" height="84" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="20" y="0" font-size="13" font-weight="800" fill="#0f172a">How to read this map</text>
+    <text x="20" y="22" font-size="11.5" fill="#334155">Follow the arrows left to right. Public pages feed the login form. The login form branches by sign-in method. All methods meet in Lane 4 and pass through loading, verification, pricing and the workspace before the dashboard opens.</text>
+    <text x="20" y="42" font-size="11.5" fill="#334155">Solid arrows = normal forward flow. Red = error path back to the form. Dashed orange = sign-out return path. Dashed note boxes = extra facts; they are not steps.</text>
+    <text x="20" y="60" font-size="11" fill="#64748b">Current workspace facts: no .env.local → AUTH_SECRET unset → email login returns 503; sign-up creates no server account; social buttons are local mocks; middleware gate is off until AUTH_SECRET is set.</text>
+  </g>
+
+</svg>
